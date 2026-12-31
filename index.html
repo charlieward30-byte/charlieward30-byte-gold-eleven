@@ -158,7 +158,7 @@ let S=readSave('g11')||readSave('g11bak');try{if(S)localStorage.setItem('g11bak'
 if(!S){const club=SL.map(p=>make(55,64,p));S={coins:100000,v10:1,club,xi:club.map(p=>p.id),div:10,pts:0,w:0,d:0,l:0,mk:[]}}
 let saved=true;const save=()=>{try{localStorage.setItem('g11',JSON.stringify(S,(k,v)=>k==='mk'?[]:v));saved=true}catch(e){saved=false}};
 const VN={inform:'In Form',hero:'Hero',frost:'Winter',flash:'Flash',legend:'Legend'};
-const PROMOS=['Centurions','Winter Wonders','Future Stars','Road to the Final','Flashback','Record Breakers','Birthday Bash','January Headliners'];
+const PROMOS=['Centurions','Winter Wonders','Ones for the Future','Road to the Final','Flashback','Record Breakers','Birthday Bash','January Headliners'];
 PROMOS.forEach((n,i)=>VN['p'+i]=n);
 const ukHour=()=>{const t={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hourCycle:'h23',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit'}).formatToParts(new Date()).forEach(x=>t[x.type]=+x.value);return Date.UTC(t.year,t.month-1,t.day,t.hour)/36e5};
 const week=()=>Math.floor((ukHour()-42)/168),wlOpen=()=>(ukHour()-42)%168<30,totwWeek=()=>Math.floor((ukHour()-114)/168);
