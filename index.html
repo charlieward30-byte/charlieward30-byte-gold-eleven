@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gold Eleven</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gold Eleven"><meta name="theme-color" content="#2437d8">
+<title>Golden Eleven 27</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Golden Eleven 27"><meta name="theme-color" content="#2437d8">
 <link rel="apple-touch-icon" href="crest-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="A football card collecting game for phones. Open packs, build an eleven with chemistry, trade players and climb ten divisions. All players and clubs are invented.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;800&display=swap" rel="stylesheet">
@@ -110,6 +110,7 @@ html.sqv header h1{font-size:19px;margin:2px 0}html.sqv header h2{font-size:17px
 .card.gold,.card.silver,.card.bronze{text-shadow:0 0 3px #fff8}.card.inform,.card.p0,.card.p2,.card.p3,.card.p5{text-shadow:0 1px 3px #000c}.card.bluecard{text-shadow:0 1px 3px #000c}
 .card{padding-top:17px;padding-bottom:32px}.mc .card,.card.mc{padding:8px 1px 0}.mc .card.inform,.mc .card.p0,.mc .card.p7,.mc .card.p2{padding-top:10px}.card.bluecard.back{padding:18px 0 0}
 .mc .card,.card.mc{clip-path:polygon(0 7%,50% 0,100% 7%,100% 95%,50% 100%,0 95%)!important;position:relative}.mc .card:before,.card.mc:before{clip-path:polygon(evenodd,0 7%,50% 0,100% 7%,100% 95%,50% 100%,0 95%,0 7%,2px calc(7% + 1px),2px calc(95% - 1px),50% calc(100% - 2px),calc(100% - 2px) calc(95% - 1px),calc(100% - 2px) calc(7% + 1px),50% 2px,2px calc(7% + 1px),0 7%)!important}.mc .card>strong,.card.mc>strong{position:absolute;left:2px;right:2px;bottom:6%;z-index:2;display:block;padding:0 1px;border-radius:4px;background:#0b0e24e6;color:#fff;text-shadow:none;font-size:10px;line-height:13px;text-align:center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.mc .card>strong .fn,.card.mc>strong .fn{display:none}
+@media(max-width:410px){header,html.sqv header{padding-left:10px;padding-right:10px}header h1,html.sqv header h1{font-size:18px}header h2,html.sqv header h2{font-size:15px;padding:3px 8px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="sh" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs></svg>
 <main></main><nav></nav>
@@ -145,6 +146,10 @@ const NICK='Lions,Falcons,Comets,Stags,Otters,Herons,Bulls,Waves,Miners,Anchors,
 const RENAME={};CL.forEach((old,i)=>{const l=i<40?i>>1:(i-40)%20,s=i<40?i%2:2+((i-40)/20|0);RENAME[old]=CL[i]=PLACES[l][s]+' '+NICK[(s+l)%18]});
 // Bath Falcons became Birmingham Royals: RENAME also moves cards already saved
 const BRUM='Birmingham Royals';RENAME['Red Foxes']=RENAME[CL[1]]=CL[1]=BRUM;
+// the number in the name follows the year (UK time), starting at 27; each year has its own home screen icon in the website files
+const YY=Math.max(27,+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'2-digit'}).format(new Date()));
+document.title='Golden Eleven '+YY;
+for(const[q,a,v]of[['meta[name="apple-mobile-web-app-title"]','content','Golden Eleven '+YY],['link[rel="apple-touch-icon"]','href',`icon-${Math.min(YY,40)}-180.png`],['link[rel="manifest"]','href',`manifest-${Math.min(YY,40)}.webmanifest`]]){const e=document.querySelector(q);if(e)e.setAttribute(a,v)}
 const uid=()=>Math.floor(Math.random()*1e15)+1000;
 const STARS=[['Marco Idowu','ATT',95,'Nigeria','Harbour City',901],['Theo Lacroix','ATT',94,'France','Red Foxes',903],['Rio Tanabe','ATT',92,'Japan','Northgate',905],['Luis Ocampo','MID',94,'Argentina','Atlas FC',908],['Sven de Groot','MID',92,'Netherlands','Solana',909],['Kwame Boateng','MID',90,'Ghana','Ironworks',910],['Bruno Neto','DEF',93,'Brazil','Ashford',913],['Callum Reyes','DEF',89,'England','Belmar',915],['Omar Benali','DEF',88,'Morocco','Cresta',917],['Nils Kramer','GK',93,'Germany','Dunmore',920],['Rafael Couto','ATT',95,'Portugal','Eastvale',922],['Dante Moretti','ATT',93,'Italy','Falcon Park',923],['Ismael Diop','ATT',91,'Senegal','Granite',924],['Jorge Villar','MID',95,'Spain','Highmoor',927],['Mathis Aubert','MID',91,'Belgium','Juniper',929],['Min-ho Seo','MID',89,'South Korea','Kingsport',931],['Ivan Kralj','DEF',95,'Croatia','Larkfield',934],['Diego Salcedo','DEF',90,'Mexico','Marisol',935],['Tyler Brooks','DEF',88,'USA','Oakridge',936],['Agustin Paredes','GK',91,'Uruguay','Portella',940]];
 const MOVE_AT=Date.UTC(2027,0,8,18),TRANSFERS={'Jorge Villar':'Leeds Lions','Marco Idowu':'Colmar Waves','Ivan Kralj':'York Comets','Rio Tanabe':'Siena Tigers','Nils Kramer':'Nara Rams','Sven de Groot':'Olinda Wolves','Ismael Diop':'Sintra Otters','Kwame Boateng':'Zadar Owls','Min-ho Seo':'Bruges Waves','L. Rossini':'Kaolack Bulls','A. Quill':'Salta Sharks'};
@@ -206,7 +211,7 @@ const sneakView=()=>sneak()?`<div class="row p${(week()+1)%PROMOS.length}"><span
 const newsKey=()=>week()+'.'+totwWeek()+(sneak()?'.s':'');
 const newsView=()=>{const w=week(),h=168-((ukHour()-42)%168),soon=h>24?`${Math.floor(h/24)} days and ${h%24} hours`:`${h} hours`,top=l=>[...l].sort((a,b)=>b.r-a.r).slice(0,3).map(p=>`${p.n} (${p.r})`).join(', '),
 item=(tag,title,text,to,label)=>`<div class="row story"><span style="flex:1"><i>${tag}</i><b>${title}</b><br>${text}</span>${to?`<button data-a="tab" data-v="${to}">${label}</button>`:''}</div>`;
-return '<h2>Gold Eleven News</h2>'
+return '<h2>Golden Eleven News</h2>'
 +item('Promo',`${PROMOS[w%PROMOS.length]} is live`,`Leading the way: ${top(promoSquad())}. Ends in about ${soon}.`,'Promo','View')
 +(sneak()?item('Sneak peek',`${PROMOS[(w+1)%PROMOS.length]} team revealed`,`Leading the way: ${top(promoSquad(w+1))}. Releases ${releaseDay(w+1)} at 6pm UK time.`,'Promo','See team'):item('Coming soon',`${PROMOS[(w+1)%PROMOS.length]} is next`,'Its team is revealed Thursday at 6pm UK time.'))
 +item('Matchday Stars','This week\'s On Fire cards',`${top(totwSquad())}. A new team arrives Monday at 6pm UK time.`,'Promo','View')
@@ -214,7 +219,7 @@ return '<h2>Gold Eleven News</h2>'
 +(live()?item('Limited time','Birthday Bash exchanges','Four exchanges ending Friday 8 January at 6pm, including a '+bday(0).r+' rated '+bday(0).n+'.','SBC','View')+item('Limited time','Birthday Bash objectives','Five objectives with coins, packs and Birthday Bash players.','Objectives','View'):Date.now()<BBS?item('Coming soon','Birthday Bash events','New exchanges and objectives arrive Friday 1 January at 6pm UK time.'):'')
 +(hmOn()?item('Limited time','History Makers: Birmingham Royals',brum().map(p=>p.n+' ('+p.r+')').join(' and ')+' can be earned in the Squad Exchange until Friday 1 January at 6pm.','SBC','View'):'')
 +(hl()?item('Limited time','January Movers exchanges','Four exchanges ending Friday 15 January at 6pm, including a 99 rated Jorge Villar.','SBC','View')+item('Limited time','January Movers objectives','Five objectives ending Friday 15 January at 6pm, including a 91 rated Kwame Boateng.','Objectives','View'):live()?item('Coming soon','January Movers events','New exchanges and objectives arrive Friday 8 January at 6pm UK time.'):'')
-+item('Game update','New in Gold Eleven','A squad screen that fits on one page, a subs and reserves pop-up, objectives, player picks, a trophy cabinet and this News tab.')};
++item('Game update','New in Golden Eleven','A squad screen that fits on one page, a subs and reserves pop-up, objectives, player picks, a trophy cabinet and this News tab.')};
 // [min wins, picks, choices, gold lo, gold hi, promo lo, promo hi, best On Fire]
 const BLUE=[[30,2,5,90,95,89,99,99],[27,1,5,90,95,89,99,99],[23,1,4,87,92,86,93,95],[18,1,3,84,89,83,89,92],[13,1,3,80,85,82,86,88]];
 const blueFor=w=>BLUE.find(t=>w>=t[0]),blueText=w=>{const t=blueFor(w);return t?`${t[1]} blue pick${t[1]>1?'s':''} (1 of ${t[2]}${t[1]>1?' each':''})`:''};
@@ -497,7 +502,7 @@ const $=document.querySelector('main');
 function recordBar(){const n=S.w+S.d+S.l,pc=x=>n?x/n*100:0;return `<div class="record" aria-label="Your record"><div class="nums">${[['Played',n],['Won',S.w],['Drawn',S.d],['Lost',S.l],['Goals',`${S.gf||0}-${S.ga||0}`],['Best run',S.best||0]].map(([k,v])=>`<span><b>${v}</b>${k}</span>`).join('')}</div><div class="track"><i style="width:${pc(S.w)}%;background:#1fc95a"></i><i style="width:${pc(S.d)}%;background:#ffb020"></i><i style="width:${pc(S.l)}%;background:#e8334a"></i></div></div>`}
 function draw(){
 if(playing)return;
-const s=stats();let h=`<header><h1>Gold Eleven</h1><h2>${S.coins.toLocaleString('en-GB')} coins</h2></header>`;
+const s=stats();let h=`<header><h1>Golden Eleven ${YY}</h1><h2>${S.coins.toLocaleString('en-GB')} coins</h2></header>`;
 const compact=tab==='Squad'&&pick===null;document.documentElement.classList.toggle('sqv',compact);if(!compact)h+=recordBar();
 if(msg)h+=`<div class="row${compact?' toast':''}">${msg}</div>`;
 if(tab==='Squad'){
@@ -513,7 +518,7 @@ h+=[['div',`Division ${S.div}`,`${S.pts} of ${DIV[S.div][0]} points, game ${(S.g
 if(tab==='Promo')h+=sneakView();
 if(tab==='Promo')h+=`<div class="row p0"><span><b>Matchday Stars</b><br>11 On Fire players. A new team every Monday at 6pm UK time.</span></div><div class="grid">${totwSquad().sort((a,b)=>b.r-a.r).map(p=>card(p)).join('')}</div>`+`<div class="row p${week()%PROMOS.length}"><span><b>${PROMOS[week()%PROMOS.length]}</b><br>${hmOn()?'These players have a card this week. The two Birmingham Royals cards come only from the Exchange tab.':'Only these 11 players have a card this week.'} A new promo starts every Friday at 6pm UK time.</span></div><div class="grid">${[...promoSquad(),...(hmOn()?brum():[])].sort((a,b)=>b.r-a.r).map(p=>card(p)).join('')}</div>`;
 if(tab==='Promo')h+=schedule();
-if(tab==='Promo')h+=`<h2>Faces of Gold Eleven</h2><div class="stars">${[...STARS].sort((a,b)=>b[2]-a[2]).map(x=>{const p=starCard(x);return `<div class="gold" data-id="${remember(p)}">${face(p)}<b>${x[2]} ${role(p)}</b><br>${x[0]}</div>`}).join('')}</div>`;
+if(tab==='Promo')h+=`<h2>Faces of Golden Eleven</h2><div class="stars">${[...STARS].sort((a,b)=>b[2]-a[2]).map(x=>{const p=starCard(x);return `<div class="gold" data-id="${remember(p)}">${face(p)}<b>${x[2]} ${role(p)}</b><br>${x[0]}</div>`}).join('')}</div>`;
 if(tab==='Packs'){const pd=S.pend||[];if(pd.length)h+=`<h2>Your new players</h2><p><button data-a="store">Store all</button> <button data-a="dumpall">Discard all +${pd.reduce((t,p)=>t+quick(p),0).toLocaleString('en-GB')}</button></p><div class="grid ${shown.length?'new':''}">${pd.map((p,i)=>`<div class="cell">${card(p)}${owned(p)||pd.slice(0,i).some(q=>key(q)===key(p))?'<div class="dup">Duplicate</div>':''}<button data-a="dump" data-v="${p.id}">Discard +${quick(p).toLocaleString('en-GB')}</button></div>`).join('')}</div>`;h+=pickView();const my=S.my||[];h+=`<h2>My Packs (${my.length})</h2>`+(my.length?my.map((k,i)=>`<div class="row">${art(k.sp==='2'?'Legends':k.sp==='1'?'Promo':'Gold')}<span style="flex:1"><b>${k.n}</b><br>${k.q} players rated ${k.lo} to ${k.hi}${{'':'',1:', 1 guaranteed promo card',2:', 1 guaranteed legend',3:', 1 guaranteed On Fire'}[k.sp]}</span><button data-a="free" data-v="${i}">Open free</button></div>`).join(''):'<p>No free packs yet. Win promotion, the Knockout Cup or play the Weekend Gauntlet to earn some.</p>')+'<h2>Pack store</h2>';h+=[['Bronze',55,64,5],['Silver',65,74,5],['Gold',75,86,5],['Elite',86,95,5],['Icon',93,95,5],['Attackers',82,95,5,'ATT'],['Midfield',82,95,5,'MID'],['Defenders',82,95,5,'DEF'],['Keepers',82,95,3,'GK'],['Promo',75,88,5,'',1],['Mega',88,95,8],['On Fire',75,86,5,'',3],['Legends',82,92,3,'',2]].map(([n,a,b,q,pos='',sp=0])=>`<div class="row">${art(n)}<span style="flex:1"><b>${n} pack</b><br>${q} players rated ${a} to ${b}${['',', 1 guaranteed promo card',', 1 guaranteed legend rated 90 to 99',', 1 guaranteed Matchday Stars player'][sp]}</span><button data-a="pack" data-v="${a},${b},${q},${pos},${sp},${n}" ${S.coins<PR[n]?'disabled':''}>${PR[n].toLocaleString('en-GB')}</button></div>`).join('');
 }
 const ML=tab==='Market'&&mkt==='buy'?S.mk.filter(matches):[];
