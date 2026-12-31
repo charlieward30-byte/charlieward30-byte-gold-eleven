@@ -496,6 +496,9 @@ const options=(key,any,list)=>`<select id="f-${key}" aria-label="${any}"><option
 const same=l=>l.map(x=>[x,x]);
 const clubsIn=l=>CL.filter(c=>!l||lg({c})===l).sort();
 document.addEventListener('change',e=>{if(e.target.id!=='f-lg')return;const s=document.querySelector('#f-c'),was=s.value,list=clubsIn(e.target.value);s.innerHTML='<option value="">Any club</option>'+list.map(c=>`<option value="${c}">${c}</option>`).join('');s.value=list.includes(was)?was:''});
+// league and team filters on the change-player screen
+const SF={lg:'',c:''};
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.sf;if(!k)return;SF[k]=e.target.value;draw()});
 const searchBar=n=>`<div class="search"><input id="f-q" type="search" placeholder="Search player name" aria-label="Player name" value="${FT.q.replace(/[&"<>]/g,'')}">${options('lg','Any league',LG.map((l,i)=>[l,FL[LN[i]]+' '+l]))}${options('c','Any club',same(clubsIn(FT.lg)))}${options('pos','Any position',same(Object.values(RO).flat()))}${options('type','Any rarity',[['bronze','Bronze'],['silver','Silver'],['gold','Gold'],['inform','On Fire'],['promo','Promo'],['legend','Legend']])}<button data-a="search">Search</button><button data-a="clear">Clear</button></div><p>${n} players found${n?'':'. Try removing a filter. Legends have no club or league.'}</p>`;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-q')document.querySelector('[data-a=search]').click()});
 let page=0,tab='Squad',pick=null,msg='',playing=false,shown=[];
@@ -508,8 +511,11 @@ const compact=tab==='Squad'&&pick===null;document.documentElement.classList.togg
 if(msg)h+=`<div class="row${compact?' toast':''}">${msg}</div>`;
 if(tab==='Squad'){
 if(pick==='mgr'){h+=`<h2>Managers</h2><button data-a="back">Back to squad</button><p>A better manager makes your team play stronger in matches.</p>`+MG.map(([n,r,price,up,na],i)=>`<div class="row"><span><b>${r} ${n}</b><br>${FL[na]} ${na}, +${up} team boost</span>${S.boss===i?'<b>In charge</b>':`<button data-a="mgr" data-v="${i}" ${!S.mg.includes(i)&&S.coins<price?'disabled':''}>${S.mg.includes(i)?'Appoint':'Hire '+price.toLocaleString('en-GB')}</button>`}</div>`).join('')}
-else if(pick!==null){const xs=pick[0]==='x'?+pick.slice(1):-1,opts=S.club.filter(p=>!S.xi.includes(p.id)&&p.id!==arr(pick)[+pick.slice(1)]).sort((a,b)=>(b.pos===SL[xs])-(a.pos===SL[xs])||b.r-a.r).slice(0,45);
-h+=`<h2>Choose a ${xs>=0?SR[xs]:pick[0]==='b'?'substitute':'reserve'}</h2><button data-a="back">Back to squad</button><p>${opts.length?'Tap a card to put him in.':'No spare players. Open a pack or try the market.'}</p><div class="grid">${opts.map(p=>card(p,`data-a="put" data-v="${p.id}"`)).join('')}</div>`}
+else if(pick!==null){const xs=pick[0]==='x'?+pick.slice(1):-1,spare=S.club.filter(p=>!S.xi.includes(p.id)&&p.id!==arr(pick)[+pick.slice(1)]),
+uniq=l=>[...new Set(l)].sort(),leagues=uniq(spare.map(lg));if(SF.lg&&!leagues.includes(SF.lg))SF.lg='';const clubs=uniq(spare.filter(p=>!SF.lg||lg(p)===SF.lg).map(p=>p.c));if(SF.c&&!clubs.includes(SF.c))SF.c='';
+const found=spare.filter(p=>(!SF.lg||lg(p)===SF.lg)&&(!SF.c||p.c===SF.c)).sort((a,b)=>(b.pos===SL[xs])-(a.pos===SL[xs])||b.r-a.r),opts=found.slice(0,45),
+drop=(k,any,list)=>`<select data-sf="${k}" aria-label="${any}"><option value="">${any}</option>${list.map(v=>`<option${SF[k]===v?' selected':''}>${v}</option>`).join('')}</select>`;
+h+=`<h2>Choose a ${xs>=0?SR[xs]:pick[0]==='b'?'substitute':'reserve'}</h2><button data-a="back">Back to squad</button><div class="search">${drop('lg','Any league',leagues)}${drop('c','Any team',clubs)}</div><p>${opts.length?`${found.length} player${found.length===1?'':'s'}. Tap a card to put him in.`:'No spare players. Open a pack or try the market.'}</p><div class="grid">${opts.map(p=>card(p,`data-a="put" data-v="${p.id}"`)).join('')}</div>`}
 else{const t=xi();h+=`<div class="sq mc"><div class="sqinfo"><b>${S.f}</b><span>Rating ${s.r} +${boss()[3]}</span><span>Chemistry ${s.ch}/100</span></div><div class="sqbar"><button data-a="sheet" data-v="bench">Subs &amp; reserves</button><button data-a="sheet" data-v="form">Formation</button><button data-a="best">Best XI</button><button data-a="bosses">Manager</button></div><div class="pitch">`;
 ROWS.forEach(([a,b])=>h+=`<div class="line${b-a>4?' five':''}">${t.slice(a,b).map((p,i)=>`<div class="cell at-${SR[a+i]}">${card(p,`data-a="slot" data-v="x${a+i}" data-s="x${a+i}"`)}<div class="slotpos${p&&role(p)!==SR[a+i]?' off':''}">${SR[a+i]}</div><span class="ch"><i>Chem </i>${s.each[a+i]}</span></div>`).join('')}</div>`);
 h+=`</div></div>`;
