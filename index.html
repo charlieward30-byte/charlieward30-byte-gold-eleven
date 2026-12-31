@@ -183,7 +183,7 @@ const trophy=k=>{(S.tro=S.tro||{})[k]=(S.tro[k]||0)+1};
 const rw={coins:n=>`<div class="rwi">💰</div><p class="rwt">+${n.toLocaleString('en-GB')} coins</p>`,pack:(q,lo,hi,sp)=>`${art(sp==='2'?'Legends':sp==='1'?'Promo':'Gold')}<p class="rwt">${q} players rated ${lo} to ${hi}${{1:', 1 promo card',2:', 1 legend',3:', 1 In Form'}[sp]||''}</p><p>Waiting in My Packs</p>`,player:p=>`<div class="rwc">${card(p)}</div><p class="rwt">${p.n} has joined your club</p>`,pick:(lo,hi)=>`<div class="rwi">🃏</div><p class="rwt">Player pick: 1 of 3, rated ${lo} to ${hi}</p><p>Waiting in the Packs tab</p>`};
 function celebrate(title,name,parts){const o=overlay(`<div class="confetti">${Array.from({length:30},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%10)*.12}s;background:${['#ffd23f','#e8334a','#35d0c0','#7a2cff'][i%4]}"></i>`).join('')}</div><h1 class="pop">${title}</h1><p><b>${name}</b></p>${parts.map((h,i)=>`<div class="reward" style="animation-delay:${.35+i*.4}s">${h}</div>`).join('')}<button>Collect</button>`);o.classList.add('party');o.querySelector('button').onclick=()=>o.remove()}
 function pickOptions(k){const out=[];for(let i=0;i<200&&out.length<3;i++){const p=k.sp==='2'?legend(''):k.sp==='1'?R(promoSquad().filter(q=>q.r>=k.lo&&q.r<=k.hi)):pull(k.lo,k.hi);if(!out.some(q=>key(q)===key(p)))out.push({...p,id:uid()})}return out}
-const today=()=>{const d=Math.floor(ukHour()/24);if(!S.obj||S.obj.day!==d)S.obj={day:d,c:{},got:{}};return S.obj},bump=(k,n=1)=>{const o=today();o.c[k]=(o.c[k]||0)+n;if(live()){const e=S.bb||(S.bb={c:{},got:{}});e.c[k]=(e.c[k]||0)+n}};
+const today=()=>{const d=Math.floor(ukHour()/24);if(!S.obj||S.obj.day!==d)S.obj={day:d,c:{},got:{}};return S.obj},bump=(k,n=1)=>{const o=today();o.c[k]=(o.c[k]||0)+n;if(live()){const e=S.bb||(S.bb={c:{},got:{}});e.c[k]=(e.c[k]||0)+n}if(hl()){const e=S.jh||(S.jh={c:{},got:{}});e.c[k]=(e.c[k]||0)+n}};
 const OBJ=[
 {n:'Play 2 matches',k:'played',need:2,reward:'5,000 coins',show:()=>rw.coins(5000),give:()=>{S.coins+=5000}},
 {n:'Win 2 matches',k:'won',need:2,reward:'3 players rated 80 to 86',show:()=>rw.pack(3,80,86),give:()=>award('Daily objective',3,80,86,'')},
@@ -192,7 +192,7 @@ const OBJ=[
 {n:'Claim all four above',k:'all',need:4,reward:'Player pick: 1 of 3 players rated 84 to 92',show:()=>rw.pick(84,92),give:()=>addPick('Daily bonus',84,92)}];
 const progress=(o,q)=>q.k==='all'?OBJ.slice(0,4).filter((x,i)=>o.got[i]).length:Math.min(q.need,o.c[q.k]||0);
 const objView=()=>{const o=today();return '<h2>Daily objectives</h2><p>New objectives every day at midnight UK time.</p>'+OBJ.map((q,i)=>{const n=progress(o,q);return `<div class="row"><span style="flex:1"><b>${q.n}</b> (${n} of ${q.need})<br>${q.reward}</span>${o.got[i]?'<b>Claimed</b>':`<button data-a="claim" data-v="${i}" ${n<q.need?'disabled':''}>Claim</button>`}</div>`}).join('')};
-const claimable=()=>{const o=today();return OBJ.filter((q,i)=>!o.got[i]&&progress(o,q)>=q.need).length+(live()?BBO.filter((q,i)=>!bbo().got[i]&&bbProgress(q)>=q.need).length:0)};
+const claimable=()=>{const o=today();return OBJ.filter((q,i)=>!o.got[i]&&progress(o,q)>=q.need).length+(live()?BBO.filter((q,i)=>!bbo().got[i]&&bbProgress(q)>=q.need).length:0)+(hl()?HLO.filter((q,i)=>!hlo().got[i]&&hlProgress(q)>=q.need).length:0)};
 const nextIn=()=>168-((ukHour()-42)%168),sneak=()=>nextIn()<=24;
 const releaseDay=w=>new Date((168*w+42)*36e5).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).replace(',','');
 const schedule=()=>`<h2>Promo release dates</h2>`+PROMOS.map((x,i)=>week()+i).map(w=>`<div class="row p${w%PROMOS.length}"><b>${PROMOS[w%PROMOS.length]}</b><span>${w===week()?'Live now':releaseDay(w)+', 6pm'}</span></div>`).join('');
@@ -206,6 +206,7 @@ return '<h2>Gold Eleven News</h2>'
 +item('Team of the Week','This week\'s In Forms',`${top(totwSquad())}. A new team arrives Monday at 6pm UK time.`,'Promo','View')
 +item('Weekend League',wlOpen()?'Open now':'Opens Friday at 6pm',wlOpen()?'Play up to 30 games before Saturday midnight.':'30 games, with coins, packs and player picks to win.','Play','Play')
 +(live()?item('Limited time','Birthday Bash exchanges','Four exchanges ending Friday 8 January at 6pm, including a '+bday(0).r+' rated '+bday(0).n+'.','SBC','View')+item('Limited time','Birthday Bash objectives','Five objectives with coins, packs and Birthday Bash players.','Objectives','View'):Date.now()<BBS?item('Coming soon','Birthday Bash events','New exchanges and objectives arrive Friday 1 January at 6pm UK time.'):'')
++(hl()?item('Limited time','January Headliners objectives','Five objectives ending Friday 15 January at 6pm, including a 91 rated Kwame Boateng.','Objectives','View'):live()?item('Coming soon','January Headliners objectives','Five new objectives arrive Friday 8 January at 6pm UK time.'):'')
 +item('Game update','New in Gold Eleven','A squad screen that fits on one page, a subs and reserves pop-up, objectives, player picks, a trophy cabinet and this News tab.')};
 // [min wins, picks, choices, gold lo, gold hi, promo lo, promo hi, best In Form]
 const BLUE=[[30,2,5,90,95,89,99,99],[27,1,5,90,95,89,99,99],[23,1,4,87,92,86,93,95],[18,1,3,84,89,83,89,92],[13,1,3,80,85,82,86,88]];
@@ -234,7 +235,7 @@ const SBC=[
 {n:'Elite Challenge',size:11,ok:p=>p.r>=75,text:'11 players rated 75+',rules:l=>[['Average rating 85 or more',avg(l)>=85]],high:85,coins:50000,pack:[5,90,95,'2']}];
 let sbc=null,sel=new Set();
 const BBS=Date.UTC(2027,0,1,18,0),ENDS=Date.UTC(2027,0,8,18,0),live=()=>Date.now()>=BBS&&Date.now()<ENDS;
-const tleft=()=>{const t=Math.max(0,Math.floor((ENDS-Date.now())/1000));return t?`${Math.floor(t/86400)}d ${Math.floor(t%86400/3600)}h ${Math.floor(t%3600/60)}m ${t%60}s left`:'Ended'},clock=()=>`<span class="timer xt">\u23f1 ${tleft()}</span>`;
+const tleft=(end=ENDS)=>{const t=Math.max(0,Math.floor((end-Date.now())/1000));return t?`${Math.floor(t/86400)}d ${Math.floor(t%86400/3600)}h ${Math.floor(t%3600/60)}m ${t%60}s left`:'Ended'},clock=()=>`<span class="timer xt">\u23f1 ${tleft()}</span>`;
 setInterval(()=>document.querySelectorAll('.xt').forEach(e=>e.textContent='\u23f1 '+tleft()),1000);
 const bday=i=>({...promoSquad().sort((a,b)=>b.r-a.r)[i],id:uid()});
 const timed=(key,n,avgNeed,min,extra)=>({key,n,size:11,ok:p=>p.r>=min,text:`11 players rated ${min}+`,rules:l=>[[`Average rating ${avgNeed} or more`,avg(l)>=avgNeed]],high:avgNeed,once:2,timed:1,coins:0,...extra});
@@ -259,6 +260,18 @@ if(c.mix){const na=new Set(),le=new Set(),first=[];l.forEach(p=>{if(first.length
 if(c.high){let i=0;while(i+c.size<l.length&&avg(l.slice(i,i+c.size))<c.high)i++;l=l.slice(i)}
 return new Set(l.slice(0,c.size).map(p=>p.id))}
 const prize=c=>c.card?`${c.card().r} rated ${VN[c.card().v]} ${c.card().n}. One time only.`:`${c.coins?c.coins.toLocaleString('en-GB')+' coins and ':''}${c.pack[0]} players ${c.pack[1]} to ${c.pack[2]}${{'':'',1:' with 1 promo',2:' with 1 legend',3:' with 1 In Form'}[c.pack[3]]}`;
+// January Headliners objectives: Friday 8 to 15 January, 6pm UK; separate progress in S.jh
+const HLEND=Date.UTC(2027,0,15,18,0),hl=()=>Date.now()>=ENDS&&Date.now()<HLEND;
+const HLO=[
+{n:'Medical Passed',k:'played',need:5,how:'Play 5 matches.',reward:'25,000 coins',give:()=>{S.coins+=25000},show:()=>rw.coins(25000)},
+{n:'Debut Goals',k:'goals',need:10,how:'Score 10 goals.',reward:'3 players rated 84 to 90',give:()=>award('Debut Goals',3,84,90,''),show:()=>rw.pack(3,84,90)},
+{n:'Winning Start',k:'won',need:5,how:'Win 5 matches.',reward:'Player pick: 1 of 3 January Headliners cards rated 84 to 92',give:()=>{addPick('January Headliners pick',84,92,'1');const k=S.picks[S.picks.length-1];k.opts=pickOptions(k)},show:()=>rw.pick(84,92)},
+{n:'Deadline Deals',k:'packs',need:3,how:'Open 3 packs.',reward:'20,000 coins',give:()=>{S.coins+=20000},show:()=>rw.coins(20000)},
+{n:'Front Page News',k:'all',need:4,how:'Claim all four above.',reward:'91 rated Kwame Boateng January Headliners card',give:()=>{S.lastGift={...promoSquad().find(p=>p.n==='Kwame Boateng'),id:uid()};S.club.push(S.lastGift)},show:()=>rw.player(S.lastGift)}];
+const hlo=()=>S.jh||(S.jh={c:{},got:{}}),hlProgress=q=>q.k==='all'?HLO.slice(0,4).filter((x,i)=>hlo().got[i]).length:Math.min(q.need,hlo().c[q.k]||0);
+const hlClock=()=>'\u23f1 '+tleft(HLEND);
+setInterval(()=>document.querySelectorAll('.ht').forEach(e=>e.textContent=hlClock()),1000);
+const hlView=()=>hl()?`<h2>January Headliners objectives</h2><p><span class="timer ht">${hlClock()}</span><br>These count from Friday 8 January at 6pm and end Friday 15 January at 6pm UK time.</p>`+HLO.map((q,i)=>{const n=hlProgress(q);return `<div class="row p7"><span style="flex:1"><b>${q.n}</b> (${n} of ${q.need})<br>${q.how} Reward: ${q.reward}</span>${hlo().got[i]?'<b>Claimed</b>':`<button data-a="hclaim" data-v="${i}" ${n<q.need?'disabled':''}>Claim</button>`}</div>`}).join(''):'';
 function sbcView(){if(sbc===null)return `<h2>The Squad Exchange</h2><p>Trade in players you don't need for rewards. Each one can be done once a week and resets Friday at 6pm UK time, apart from limited-time ones, which can be done once.</p>${live()?`<h2>Birthday Bash: limited time</h2><p>These end Friday 8 January at 6pm UK time.</p><div class="grid">${SBC.filter(c=>c.timed&&c.card).map(c=>`<div class="cell">${card(c.card())}</div>`).join('')}</div>`:''}`+SBC.map((c,i)=>[c,i]).filter(([c])=>!c.timed||live()).sort((a,b)=>(b[0].once||0)-(a[0].once||0)).map(([c,i])=>`<div class="row"><span style="flex:1"><b>${c.n}</b><br>${c.timed?clock()+'<br>':''}${[c.text,...(c.rules?c.rules([]).map(r=>r[0]):[])].join('. ')}<br>Reward: ${prize(c)}</span>${isDone(i)?'<b>Done</b>':`<button data-a="sbc" data-v="${i}">Build</button>`}</div>`).join('');
 const c=SBC[sbc],list=S.club.filter(p=>sel.has(p.id)),rules=checks(c,list),ready=rules.every(r=>r[1]),pool=free(c).filter(p=>!sel.has(p.id)&&!list.some(q=>key(q)===key(p)));
 const grid=(l,on)=>`<div class="grid">${l.map(p=>`<div class="cell">${card(p,`data-a="sbcpick" data-v="${p.id}"`)}<div>${on?'Added, tap to remove':'Tap to add'}</div></div>`).join('')}</div>`;
@@ -484,7 +497,7 @@ if(tab==='Market'&&mkt==='sell')h+=sellView();
 if(tab==='Market'&&mkt==='buy')h+=searchBar(ML.length)+`<p>${(page=Math.max(0,Math.min(page,Math.ceil(ML.length/8)-1)),'')}<button data-a="page" data-v="-1" ${page?'':'disabled'}>Previous</button> Page ${page+1} of ${Math.ceil(ML.length/8)||1} <button data-a="page" data-v="1" ${(page+1)*8<ML.length?'':'disabled'}>Next</button></p><p>Every player is listed, highest rated first.</p><div class="grid" style="grid-template-columns:1fr 1fr">${ML.slice(page*8,page*8+8).map(p=>`<div class="cell">${card(p)}<div class="timer" data-t="${p.id}" data-end="${endOf(p)}">${left(endOf(p))}</div><div>Current bid ${bidOf(p).toLocaleString('en-GB')}</div><input type="number" inputmode="numeric" value="${bidOf(p)}" aria-label="Your bid for ${p.n}" style="width:100px;font:inherit;font-size:16px;text-align:center"><br><button data-a="bid" data-v="${p.id}">Bid</button><br><button data-a="buy" data-v="${p.id}" ${S.coins<cost(p)?'disabled':''}>Buy now ${cost(p).toLocaleString('en-GB')}</button></div>`).join('')}</div>`;
 if(tab==='Club')h+=trophyView()+listings()+`<div class="row"><b>${saved?'Progress saves on this device':'This browser is not saving. Copy your save code.'}</b></div><textarea id="code" rows="3" style="width:100%" placeholder="Your save code"></textarea><p><button data-a="copy">Copy save code</button> <button data-a="load">Load save code</button></p>`+`<p>${S.club.length} players. Selling is only for players outside your XI.</p><div class="grid">${[...S.club].sort((a,b)=>b.r-a.r).map(p=>sellCell(p)).join('')}</div>`;
 if(tab==='SBC')h+=sbcView();
-if(tab==='Objectives')h+=bbView()+objView();
+if(tab==='Objectives')h+=bbView()+hlView()+objView();
 if(tab==='News'){h+=newsView();if(S.seen!==newsKey()){S.seen=newsKey();save()}}
 $.innerHTML=h;fit();
 document.querySelector('nav').innerHTML=['Squad','Play','Objectives','Packs','SBC','Promo','Market','Club','News'].map(t=>`<button class="${t===tab?'on':''}" data-a="tab" data-v="${t}"><span aria-hidden="true">${{News:'📰',Objectives:'🎯',SBC:'🧩',Squad:'👕',Play:'⚽',Packs:'🎁',Promo:'⭐',Market:'💰',Club:'🏆'}[t]}</span>${t==='SBC'?'Exchange':t}${t==='Objectives'&&claimable()?`<em aria-label="${claimable()} to claim">${claimable()}</em>`:''}${t==='News'&&S.seen!==newsKey()?'<em aria-label="new">!</em>':''}</button>`).join('');
@@ -641,7 +654,8 @@ if(a==='bid'){const p=S.mk.find(p=>p.id===+v);if(!p)return;if(p.cyc!==endOf(p)){
 if(x<p.top){p.bid=Math.min(p.top,Math.round(x*1.05));box.value=p.bid;box.previousElementSibling.textContent='Current bid '+p.bid.toLocaleString('en-GB');el.textContent='Outbid, bid again';save();return}
 S.coins-=x;S.club.push(p);S.mk=sold(p);msg='You won '+p.n+' for '+x.toLocaleString('en-GB')+' coins.';scrollTo(0,0)}
 if(a==='free'){const k=(S.my||[])[+v];if(!k)return;S.my.splice(+v,1);bump('packs');shown=fill(k);S.club.push(...(S.pend||[]));S.pend=shown;scrollTo(0,0);reveal(shown)}
-if(a==='bclaim'){const q=BBO[+v],e=bbo();if(!live()||e.got[+v]||bbProgress(q)<q.need)return;e.got[+v]=1;q.give();celebrate('Objective complete!',q.n,[q.show()]);msg='Claimed: '+q.reward+'.'}
+if(a==='hclaim'){const q=HLO[+v],e=hlo();if(!hl()||e.got[+v]||hlProgress(q)<q.need)return;e.got[+v]=1;q.give();celebrate('Objective complete!',q.n,[q.show()]);msg='Claimed: '+q.reward+'.'}
+ if(a==='bclaim'){const q=BBO[+v],e=bbo();if(!live()||e.got[+v]||bbProgress(q)<q.need)return;e.got[+v]=1;q.give();celebrate('Objective complete!',q.n,[q.show()]);msg='Claimed: '+q.reward+'.'}
 if(a==='claim'){const o=today(),q=OBJ[+v];if(o.got[+v]||progress(o,q)<q.need)return;o.got[+v]=1;q.give();celebrate('Objective complete!',q.n,[q.show()]);msg='Claimed: '+q.reward+(/coins/.test(q.reward)?'.':'. You will find it in the Packs tab.')}
 if(a==='openpick'){const k=(S.picks||[])[+v];if(!k)return;k.opts=k.opts||pickOptions(k);k.seen=1;if(k.sp==='blue')k.opts.forEach(p=>p.blue=1);save();revealPick(k)}
 if(a==='choose'){const[i,j]=v.split(',').map(Number),k=(S.picks||[])[i],p=k&&k.opts&&k.opts[j];if(!p)return;S.club.push(p);S.picks.splice(i,1);msg=p.n+' has joined your club.';scrollTo(0,0)}
